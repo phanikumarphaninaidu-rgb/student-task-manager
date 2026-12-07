@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Standalone build: all data is stored in this browser (localStorage). Demo login: phani@demo.edu / demo123 -->
+<title>Smart Student Task Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+:root{--navy:#16181d;--card:#fff;--acc:#0f766e;--acc2:#b45309;--line:#e6e3dc}
+body{font-family:Inter,system-ui,sans-serif;font-size:.94rem}
+h1,h2,.serif{font-family:Fraunces,Georgia,serif}
+[data-bs-theme=dark]{--card:#1d2026;--line:#2c3038}
+[data-bs-theme=dark] body{background:#111317}
+[data-bs-theme=light] body{background:#f5f4f0}
+#side{width:250px;background:var(--navy);min-height:100vh;position:fixed;top:0;left:0;z-index:1030;transition:transform .3s}
+#side a{color:#b9bcc4;text-decoration:none;display:block;padding:.6rem 1rem;border-radius:.5rem;margin:.1rem .6rem;cursor:pointer;transition:.2s;border-left:3px solid transparent}
+#side a:hover{background:rgba(255,255,255,.06);color:#fff}
+#side a.active{background:rgba(255,255,255,.1);color:#fff;border-left-color:#d6a24a}
+#side i{margin-right:.6rem}
+main{margin-left:250px;padding:1.5rem 2rem}
+@media(max-width:991px){#side{transform:translateX(-100%)}#side.open{transform:none}main{margin-left:0;padding:1rem}}
+.cardx{background:var(--card);border:1px solid var(--line);border-radius:.75rem;padding:1.1rem;box-shadow:0 1px 2px rgba(20,20,20,.04);animation:up .35s}
+.stat{font-size:1.8rem;font-weight:700}
+.grad{color:var(--acc)}
+[data-bs-theme=dark] .grad{color:#5eead4}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pri-High{color:#b91c1c}.pri-Medium{color:#b45309}.pri-Low{color:#2f855a}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal div{min-height:70px;padding:4px;border-radius:.4rem;background:rgba(15,118,110,.07);font-size:.75rem}
+.cal .today{outline:2px solid var(--acc2)}
+.btn-acc{background:var(--acc);border:0;color:#fff;font-weight:500}.btn-acc:hover{background:#0b5f58;color:#fff}
+.text-info{color:var(--acc)!important}
+.btn-outline-info{--bs-btn-color:var(--acc);--bs-btn-border-color:var(--acc);--bs-btn-hover-bg:var(--acc);--bs-btn-hover-border-color:var(--acc);--bs-btn-hover-color:#fff;--bs-btn-active-bg:var(--acc);--bs-btn-active-color:#fff}
+.badge.bg-info{background:#d6ebe8!important;color:#0b4f4a!important}
+.progress-bar{background:var(--acc)}.form-control:focus,.form-select:focus{border-color:var(--acc);box-shadow:0 0 0 .2rem rgba(15,118,110,.15)}
+#auth{min-height:100vh;display:grid;grid-template-columns:1.15fr 1fr;background:#fbfaf7}
+.hero{position:relative;color:#fff;padding:3rem 3.5rem;display:flex;flex-direction:column;justify-content:space-between;background:#16181d;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 900'%3E%3Crect width='800' height='900' fill='%23222a2a'/%3E%3Crect x='90' y='520' width='620' height='30' rx='6' fill='%2338423f'/%3E%3Crect x='170' y='330' width='300' height='190' rx='10' fill='%23e8e4da'/%3E%3Crect x='186' y='346' width='268' height='158' rx='4' fill='%230f766e'/%3E%3Crect x='205' y='368' width='150' height='10' rx='5' fill='%23fff' opacity='.8'/%3E%3Crect x='205' y='392' width='210' height='8' rx='4' fill='%23fff' opacity='.45'/%3E%3Crect x='205' y='412' width='180' height='8' rx='4' fill='%23fff' opacity='.45'/%3E%3Crect x='205' y='450' width='60' height='30' rx='6' fill='%23d6a24a'/%3E%3Crect x='520' y='400' width='140' height='120' rx='8' fill='%23f4efe3'/%3E%3Crect x='520' y='400' width='140' height='26' rx='8' fill='%23b45309'/%3E%3Cpath d='M540 450h20v16h-20zM575 450h20v16h-20zM610 450h20v16h-20zM540 482h20v16h-20z' fill='%23c9c2b0'/%3E%3C/svg%3E") center/cover}
+.hero-bg img{width:100%;height:100%;object-fit:cover;opacity:.55}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(22,24,29,.55),rgba(22,24,29,.88))}
+.hero>*:not(.hero-bg){position:relative;z-index:1}
+.hero h1{font-size:2.8rem;line-height:1.1;margin:1.5rem 0 1rem}
+.hero .lead{color:#d4d6da;max-width:30rem;font-size:1.02rem}
+.hero .pts{display:flex;gap:1.6rem;flex-wrap:wrap;margin:0;padding:0;list-style:none;color:#e5e7ea;font-size:.88rem}
+.hero .pts i{color:#d6a24a;margin-right:.4rem}
+.loginp{display:flex;align-items:center;justify-content:center;padding:2rem;color:#1f2328}
+.loginp .box{max-width:380px;width:100%}
+.loginp .form-control{background:#fff;color:#1f2328;border-color:#d9d5cb;padding:.65rem .8rem}
+@media(max-width:900px){#auth{grid-template-columns:1fr}.hero{padding:2rem 1.5rem}.hero h1{font-size:2rem}}
+</style></head>
+<body>
+<div id="auth">
+ <section class="hero"><div class="hero-bg"><img alt="" src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=1400&q=70" onerror="this.remove()"></div>
+  <div class="fw-semibold fs-5"><i class="bi bi-mortarboard-fill" style="color:#d6a24a"></i> SmartTask</div>
+  <div><span class="small text-uppercase" style="letter-spacing:.14em;color:#d6a24a">AI-Based Academic Planner</span>
+   <h1 class="serif fw-bold">Plan smarter.<br>Study with confidence.</h1>
+   <p class="lead">One workspace for assignments, exams and daily goals — with an AI assistant that builds your timetable and turns your notes into summaries and flashcards.</p></div>
+  <ul class="pts"><li><i class="bi bi-calendar2-check"></i>AI timetable</li><li><i class="bi bi-journal-text"></i>Notes summarizer</li><li><i class="bi bi-bell"></i>Smart reminders</li><li><i class="bi bi-graph-up"></i>Progress reports</li></ul>
+ </section>
+ <section class="loginp"><div class="box">
+  <h3 class="serif fw-bold mb-1">Welcome back</h3>
+  <p class="text-secondary small mb-4">Sign in to continue to your dashboard.</p>
+  <div id="authErr" class="alert alert-danger py-2 d-none"></div>
+  <form id="authForm" onsubmit="return doAuth(event)">
+   <div id="regF" class="d-none"><input class="form-control mb-2" id="rname" placeholder="Full name"><input class="form-control mb-2" id="rreg" placeholder="Registration number"></div>
+   <input class="form-control mb-2" id="aemail" type="email" placeholder="Email" value="phani@demo.edu" required>
+   <input class="form-control mb-3" id="apass" type="password" placeholder="Password" value="demo123" required>
+   <button class="btn btn-acc w-100 py-2" id="authBtn">Login</button>
+  </form>
+  <a href="#" class="small d-block text-center mt-3" style="color:#0f766e" onclick="toggleReg();return false">Need an account? Register</a>
+  <p class="small text-secondary text-center mt-3 mb-0">Demo: phani@demo.edu / demo123</p>
+ </div></section>
+</div>
+<div id="app" class="d-none">
+ <nav id="side"><div class="p-3 fw-semibold text-white fs-5"><i class="bi bi-mortarboard-fill"></i> SmartTask</div><div id="menu"></div></nav>
+ <main>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+   <button class="btn btn-sm btn-outline-secondary d-lg-none" onclick="side.classList.toggle('open')"><i class="bi bi-list"></i></button>
+   <h4 id="title" class="mb-0"></h4>
+   <div><button class="btn btn-sm btn-outline-secondary" onclick="toggleTheme()"><i class="bi bi-circle-half"></i></button></div>
+  </div>
+  <div id="view"></div>
+ </main>
+</div>
+<div class="modal fade" id="modal"><div class="modal-dialog"><div class="modal-content cardx"><div class="modal-header border-0"><h5 id="mt"></h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="mb"></div></div></div></div>
+<script>
+/* ===== Browser-only backend: same API as Flask version, data kept in localStorage ===== */
+const KEY = 'sstm_standalone_v1', DIFFW = {Easy: 1, Medium: 2, Hard: 3};
+const D0 = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const dd = s => Math.round((new Date(s) - new Date(D0(0))) / 864e5);
+let S;
+function seed() {
+  const a = (subject, title, description, n, priority, status) => ({subject, title, description, due_date: D0(n), priority, status});
+  const x = (name, subject, n, exam_type, syllabus) => ({name, subject, exam_date: D0(n), exam_type, syllabus});
+  const k = (title, n, priority, done) => ({title, due_date: D0(n), priority, done});
+  let id = 0; const w = (o, i) => ({id: ++id, student_id: 1, ...o});
+  return {
+    users: [{id: 1, name: 'Phani Kumar', reg_no: 'DEMO-231FA04001', department: 'CSE – Data Science', section: 'A', email: 'phani@demo.edu', college: 'Vignan Foundation of Science and Technology', password: 'demo123'}],
+    assignments: [a('Linear Algebra', 'Linear Algebra Assignment [DEMO]', 'Problems on eigenvalues', 3, 'High', 'In Progress'), a('Engineering Chemistry', 'Chemistry Record [DEMO]', 'Complete experiments 1-10', 6, 'Medium', 'Pending'), a('Programming for Problem Solving', 'C Programming Lab Record [DEMO]', 'Write up lab programs', -1, 'High', 'Pending'), a('Technical English', 'Technical English Assignment [DEMO]', 'Report writing', 10, 'Low', 'Completed')].map(w),
+    exams: [x('Mid-Term [DEMO]', 'Linear Algebra', 12, 'Mid', 'Eigenvalues, Diagonalization, Cayley-Hamilton, Vector Spaces'), x('Mid-Term [DEMO]', 'Engineering Chemistry', 15, 'Mid', 'Water technology, Polymers, Electrochemistry'), x('Semester [DEMO]', 'Programming for Problem Solving', 25, 'Semester', 'Arrays, Pointers, Functions, Files'), x('Mid-Term [DEMO]', 'Technical English', 18, 'Mid', 'Grammar, Reports, Letters')].map(w),
+    tasks: [k('Submit lab observation book', 0, 'High', 0), k('Read OS notes', 1, 'Medium', 0), k('Gym / walk', 0, 'Low', 1), k('Weekly planning', 4, 'Medium', 0)].map(w),
+    plans: [], progress: [-1, -2, -3, -4, -5, -6].map((n, i) => ({student_id: 1, day: D0(n), hours: [2, 3, 1.5, 4, 2.5, 3][i], tasks: (i + 1) % 4})), n: 1000
+  };
+}
+function load() { try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (!S || !S.users) S = seed(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+const fail = m => { throw new Error(m); };
+function need(d, ...f) {
+  const miss = f.filter(x => !String(d[x] ?? '').trim()); if (miss.length) fail('Missing: ' + miss.join(', '));
+  for (const x of f) if (x.endsWith('date') && isNaN(new Date(d[x]))) fail('Invalid date: ' + x);
+}
+const KINDS = {assignments: ['subject', 'title', 'description', 'due_date', 'priority', 'status'], exams: ['name', 'subject', 'exam_date', 'exam_type', 'syllabus'], tasks: ['title', 'due_date', 'priority', 'done']};
+const REQ = {assignments: ['subject', 'title', 'due_date'], exams: ['name', 'subject', 'exam_date'], tasks: ['title', 'due_date']};
+const SORT = {assignments: 'due_date', exams: 'exam_date', tasks: 'due_date'};
+
+function buildPlan(examDate, hours, prep, topics) {
+  const n = dd(examDate); if (n < 1) fail('Exam date must be in the future');
+  const pending = topics.filter(t => !t.done), studyDays = Math.max(n - 1, 1), slots = [];
+  if (pending.length) {
+    const w = pending.map(t => (DIFFW[t.difficulty] || 2) * (1 + (100 - prep) / 100));
+    const reserve = studyDays > pending.length ? 1 : 0, avail = Math.max(studyDays - reserve, 1), tw = w.reduce((a, b) => a + b, 0);
+    const alloc = w.map(x => Math.max(1, Math.round(avail * x / tw)));
+    while (alloc.reduce((a, b) => a + b, 0) > avail && Math.max(...alloc) > 1) alloc[alloc.indexOf(Math.max(...alloc))]--;
+    pending.forEach((t, i) => { for (let p = 0; p < alloc[i]; p++) slots.push([t.name + (alloc[i] > 1 ? ` (part ${p + 1}/${alloc[i]})` : ''), 'topic']); });
+    if (reserve) slots.push(['Solved problems & previous papers', 'practice']);
+  }
+  const out = slots.slice(0, studyDays).map(([topic, kind], k) => ({day_date: D0(k), topic, hours, kind, done: 0}));
+  const rd = new Date(examDate); rd.setDate(rd.getDate() - 1);
+  out.push({day_date: rd.toISOString().slice(0, 10), topic: 'Revision and Practice Test', hours, kind: 'revision', done: 0});
+  return out;
+}
+function notifs(uid) {
+  const out = [], add = (message, level) => out.push({message, level});
+  S.assignments.filter(a => a.student_id === uid && a.status !== 'Completed').forEach(a => { const n = dd(a.due_date); if (n < 0) add(`Overdue: ${a.title} (${a.subject}) was due ${-n} day(s) ago`, 'danger'); else if (n <= 3) add(`Deadline in ${n} day(s): ${a.title}`, 'warning'); });
+  S.exams.filter(x => x.student_id === uid).forEach(x => { const n = dd(x.exam_date); if (n >= 0 && n <= 7) add(`Exam in ${n} day(s): ${x.subject} – ${x.name}`, n > 2 ? 'warning' : 'danger'); });
+  S.plans.filter(p => p.student_id === uid).forEach(p => p.sessions.filter(s => s.day_date === D0(0) && !s.done).forEach(s => add(`Study session today: ${p.subject} – ${s.topic} (${s.hours}h)`, 'info')));
+  S.tasks.filter(k => k.student_id === uid && !k.done && dd(k.due_date) < 0).forEach(k => add(`Overdue task: ${k.title}`, 'danger'));
+  const o = {danger: 0, warning: 1, info: 2}; return out.sort((a, b) => o[a.level] - o[b.level]);
+}
+async function api(path, method = 'GET', body) {
+  load(); const [p, qs] = path.split('?'), q = new URLSearchParams(qs || ''), seg = p.split('/'), b = body || {};
+  if (p === 'register') {
+    need(b, 'name', 'email', 'password'); if (b.password.length < 6) fail('Password min 6 chars');
+    if (S.users.find(u => u.email === b.email)) fail('Email already registered');
+    S.users.push({id: ++S.n, name: b.name, reg_no: b.reg_no || '', department: 'CSE – Data Science', section: '', email: b.email, college: 'Vignan Foundation of Science and Technology', password: b.password}); save(); return {ok: true};
+  }
+  if (p === 'login') { const u = S.users.find(u => u.email === b.email && u.password === b.password); if (!u) fail('Invalid credentials'); return {token: 'local-' + u.id, name: u.name}; }
+  const uid = +(TOKEN || '').replace('local-', ''), me = S.users.find(u => u.id === uid);
+  if (!me) { logout(); fail('Session expired'); }
+  const mine = arr => arr.filter(r => r.student_id === uid);
+  if (p === 'profile') {
+    if (method === 'PUT') { need(b, 'name', 'email'); ['name', 'reg_no', 'department', 'section', 'email', 'college'].forEach(k => me[k] = b[k]); save(); }
+    const {password, ...pub} = me; return pub;
+  }
+  if (KINDS[seg[0]]) {
+    const kind = seg[0], list = S[kind], cols = KINDS[kind];
+    if (method === 'GET') return mine(list).sort((a, b) => a[SORT[kind]].localeCompare(b[SORT[kind]]));
+    if (method === 'POST') {
+      need(b, ...REQ[kind]); const r = {id: ++S.n, student_id: uid};
+      cols.forEach(c => r[c] = b[c] ?? (c === 'done' ? 0 : c === 'priority' ? 'Medium' : c === 'status' ? 'Pending' : '')); list.push(r); save(); return {id: r.id};
+    }
+    const r = list.find(x => x.id === +seg[1] && x.student_id === uid); if (!r) fail('Not found');
+    if (method === 'PUT') { const cs = cols.filter(c => c in b); if (!cs.length) fail('Nothing to update'); need(b, ...REQ[kind].filter(c => c in b)); cs.forEach(c => r[c] = b[c]); }
+    if (method === 'DELETE') list.splice(list.indexOf(r), 1);
+    save(); return {ok: true};
+  }
+  if (p === 'planner/generate') {
+    need(b, 'subject', 'exam_date'); if (!(b.topics || []).length) fail('Add at least one topic');
+    const hours = parseFloat(b.hours ?? 2), prep = parseInt(b.prep ?? 30);
+    if (!(hours >= 0.5 && hours <= 16 && prep >= 0 && prep <= 100)) fail('Hours must be 0.5-16 and preparation 0-100');
+    const sessions = buildPlan(b.exam_date, hours, prep, b.topics);
+    if (b.plan_id) S.plans = S.plans.filter(x => !(x.id === b.plan_id && x.student_id === uid));
+    sessions.forEach(s => { s.id = ++S.n; if (s.kind === 'topic' && b.topics.some(t => t.done && s.topic.startsWith(t.name))) s.done = 1; });
+    const plan = {id: ++S.n, student_id: uid, subject: b.subject, exam_date: b.exam_date, hours_per_day: hours, preparation: prep, sessions}; S.plans.push(plan); save(); return {plan_id: plan.id, sessions};
+  }
+  if (p === 'planner' && method === 'GET') return mine(S.plans).sort((a, b) => a.exam_date.localeCompare(b.exam_date)).map(pl => ({...pl, sessions: [...pl.sessions].sort((a, b) => a.day_date.localeCompare(b.day_date) || a.id - b.id)}));
+  if (seg[0] === 'planner' && method === 'DELETE') { S.plans = S.plans.filter(x => !(x.id === +seg[1] && x.student_id === uid)); save(); return {ok: true}; }
+  if (seg[0] === 'sessions') {
+    let s; mine(S.plans).forEach(pl => pl.sessions.forEach(x => { if (x.id === +seg[1]) s = x; })); if (!s) fail('Not found');
+    if ('day_date' in b) need(b, 'day_date');
+    ['topic', 'day_date', 'hours', 'done'].forEach(c => { if (c in b) s[c] = c === 'hours' ? parseFloat(b[c]) || s.hours : b[c]; });
+    if (b.done) S.progress.push({student_id: uid, day: D0(0), hours: s.hours, tasks: 1}); save(); return {ok: true};
+  }
+  if (p === 'notifications') return notifs(uid);
+  if (p === 'suggest-priority') { const n = dd(q.get('due_date')); return {priority: isNaN(n) ? 'Medium' : n <= 3 ? 'High' : n <= 7 ? 'Medium' : 'Low'}; }
+  if (p === 'stats') {
+    const A = mine(S.assignments), T = mine(S.tasks), X = mine(S.exams).filter(x => dd(x.exam_date) >= 0).sort((a, b) => a.exam_date.localeCompare(b.exam_date)), P = mine(S.plans);
+    const da = A.filter(a => a.status === 'Completed').length, dt = T.filter(k => k.done).length, tot = A.length + T.length, sess = P.flatMap(pl => pl.sessions);
+    const ts = P.flatMap(pl => pl.sessions.filter(s => s.day_date === D0(0)).map(s => ({...s, subject: pl.subject})));
+    return {total_assignments: A.length, pending: A.length - da, completed: da, completed_tasks: dt, pending_tasks: T.length - dt, upcoming_exams: X.length, next_exam: X[0] || null,
+      completion: tot ? Math.round(100 * (da + dt) / tot) : 0, study_hours_today: ts.reduce((a, s) => a + s.hours, 0), total_study_hours: sess.filter(s => s.done).reduce((a, s) => a + s.hours, 0), today_sessions: ts,
+      subject_progress: P.map(pl => ({subject: pl.subject, pct: pl.sessions.length ? Math.round(100 * pl.sessions.filter(s => s.done).length / pl.sessions.length) : 0})),
+      weekly: [6, 5, 4, 3, 2, 1, 0].map(i => { const day = D0(-i), r = mine(S.progress).filter(x => x.day === day); return {day, hours: r.reduce((a, x) => a + x.hours, 0), tasks: r.reduce((a, x) => a + x.tasks, 0)}; }),
+      deadlines: A.filter(a => a.status !== 'Completed').slice(0, 5)};
+  }
+  fail('Not found');
+}
+
+let TOKEN = localStorage.token, charts = [], regMode = false, pageName = 'dashboard';
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso = d => d.toISOString().slice(0, 10), today = () => iso(new Date());
+const days = d => Math.round((new Date(d) - new Date(today())) / 864e5);
+const PAGES = [['dashboard','Dashboard','speedometer2'],['assignments','My Assignments','journal-check'],['exams','Examination Schedule','calendar-event'],['planner','AI Study Planner','stars'],['assistant','AI Assistant','cpu'],['tasks','Daily Tasks','list-check'],['calendar','Calendar','calendar3'],['notifications','Notifications','bell'],['reports','Progress Reports','graph-up'],['profile','My Profile','person-circle'],['logout','Logout','box-arrow-left']];
+
+const toast = (m, ok = true) => { const e = document.createElement('div'); e.className = `alert alert-${ok ? 'success' : 'danger'} position-fixed bottom-0 end-0 m-3`; e.style.zIndex = 2000; e.textContent = m; document.body.append(e); setTimeout(() => e.remove(), 2500); };
+const safe = fn => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message, false); } };
+
+function toggleReg() { regMode = !regMode; $('#regF').classList.toggle('d-none', !regMode); $('#authBtn').textContent = regMode ? 'Register' : 'Login'; }
+async function doAuth(e) {
+  e.preventDefault(); $('#authErr').classList.add('d-none');
+  try {
+    const b = {email: $('#aemail').value, password: $('#apass').value};
+    if (regMode) { await api('register', 'POST', {...b, name: $('#rname').value, reg_no: $('#rreg').value}); toggleReg(); toast('Registered. Please login.'); return false; }
+    const r = await api('login', 'POST', b); TOKEN = r.token; localStorage.token = TOKEN; start();
+  } catch (x) { $('#authErr').textContent = x.message; $('#authErr').classList.remove('d-none'); }
+  return false;
+}
+function logout() { localStorage.removeItem('token'); TOKEN = null; $('#app').classList.add('d-none'); $('#auth').classList.remove('d-none'); }
+function toggleTheme() { const h = document.documentElement; h.dataset.bsTheme = h.dataset.bsTheme === 'dark' ? 'light' : 'dark'; localStorage.theme = h.dataset.bsTheme; go(pageName); }
+function start() {
+  $('#auth').classList.add('d-none'); $('#app').classList.remove('d-none');
+  $('#menu').innerHTML = PAGES.map(p => `<a data-p="${p[0]}" onclick="go('${p[0]}')"><i class="bi bi-${p[2]}"></i>${p[1]}</a>`).join('');
+  go('dashboard'); pollNotif(); setInterval(pollNotif, 60000);
+}
+const R = {};
+async function go(p) {
+  if (p === 'logout') return logout();
+  pageName = p; side.classList.remove('open'); charts.forEach(c => c.destroy()); charts = [];
+  document.querySelectorAll('#menu a').forEach(a => a.classList.toggle('active', a.dataset.p === p));
+  $('#title').textContent = PAGES.find(x => x[0] === p)[1];
+  try { await R[p](); } catch (e) { $('#view').innerHTML = `<div class="alert alert-danger">${esc(e.message)}</div>`; }
+}
+const chart = (id, cfg) => charts.push(new Chart(document.getElementById(id), cfg));
+const COL = ['#0f766e', '#b45309', '#2f855a', '#a16207', '#b91c1c'];
+const badge = (d, done) => done ? '<span class="badge bg-success">Done</span>' : days(d) < 0 ? `<span class="badge bg-danger">Overdue ${-days(d)}d</span>` : `<span class="badge bg-${days(d) <= 3 ? 'warning text-dark' : 'info text-dark'}">${days(d)}d left</span>`;
+const modal = (title, html) => { $('#mt').textContent = title; $('#mb').innerHTML = html; bootstrap.Modal.getOrCreateInstance('#modal').show(); };
+const closeModal = () => bootstrap.Modal.getInstance('#modal').hide();
+const fv = id => document.getElementById(id).value;
+const field = (id, label, type = 'text', val = '') => `<label class="form-label small mb-0 mt-2">${label}</label><input id="${id}" type="${type}" class="form-control" value="${esc(val)}">`;
+const sel = (id, label, opts, val) => `<label class="form-label small mb-0 mt-2">${label}</label><select id="${id}" class="form-select">${opts.map(o => `<option ${o == val ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
+
+// ---------- Dashboard ----------
+R.dashboard = async () => {
+  const [s, me] = await Promise.all([api('stats'), api('profile')]);
+  const card = (l, v, i) => `<div class="col-6 col-lg-3"><div class="cardx"><i class="bi bi-${i} text-info"></i> <span class="small text-secondary">${l}</span><div class="stat">${v}</div></div></div>`;
+  $('#view').innerHTML = `<div class="cardx mb-3"><h3 class="grad fw-bold">Welcome back, ${esc(me.name)}</h3><div class="text-secondary">${new Date().toDateString()} · Demo data is labelled [DEMO]</div></div>
+  <div class="row g-3 mb-3">${card('Total Assignments', s.total_assignments, 'journal-text')}${card('Pending', s.pending, 'hourglass-split')}${card('Completed', s.completed, 'check-circle')}${card('Upcoming Exams', s.upcoming_exams, 'calendar-event')}${card('Study Hours Today', s.study_hours_today, 'clock')}${card('Completion', s.completion + '%', 'pie-chart')}
+  <div class="col-12 col-lg-6"><div class="cardx h-100"><div class="small text-secondary">Exam countdown</div><div class="stat grad">${s.next_exam ? days(s.next_exam.exam_date) + ' days' : '—'}</div><div>${s.next_exam ? esc(s.next_exam.subject) : 'No upcoming exams'}</div></div></div></div>
+  <div class="row g-3"><div class="col-lg-6"><div class="cardx"><h6>Overall completion</h6><canvas id="c1" height="180"></canvas></div></div>
+  <div class="col-lg-6"><div class="cardx"><h6>Weekly study hours</h6><canvas id="c2" height="180"></canvas></div></div>
+  <div class="col-lg-6"><div class="cardx"><h6>Upcoming deadlines</h6>${s.deadlines.map(a => `<div class="d-flex justify-content-between border-bottom py-1"><span>${esc(a.title)}</span>${badge(a.due_date)}</div>`).join('') || 'None 🎉'}</div></div>
+  <div class="col-lg-6"><div class="cardx"><h6>Today's study schedule</h6>${s.today_sessions.map(x => `<div class="py-1">📘 ${esc(x.subject)} – ${esc(x.topic)} (${x.hours}h) ${x.done ? '✅' : ''}</div>`).join('') || '<span class="text-secondary">No sessions today. Create a plan in AI Study Planner.</span>'}</div></div></div>`;
+  chart('c1', {type: 'doughnut', data: {labels: ['Done', 'Remaining'], datasets: [{data: [s.completion, 100 - s.completion], backgroundColor: [COL[2], '#cfd4da']}]}});
+  chart('c2', {type: 'bar', data: {labels: s.weekly.map(w => w.day.slice(5)), datasets: [{label: 'Hours', data: s.weekly.map(w => w.hours), backgroundColor: COL[0]}]}});
+};
+
+// ---------- Generic list pages ----------
+let AF = {q: '', pri: '', sort: 'due_date'};
+R.assignments = async () => {
+  let list = await api('assignments');
+  list = list.filter(a => (a.title + a.subject).toLowerCase().includes(AF.q.toLowerCase()) && (!AF.pri || a.priority === AF.pri));
+  list.sort((a, b) => AF.sort === 'priority' ? ['High', 'Medium', 'Low'].indexOf(a.priority) - ['High', 'Medium', 'Low'].indexOf(b.priority) : a.due_date.localeCompare(b.due_date));
+  $('#view').innerHTML = `<div class="d-flex flex-wrap gap-2 mb-3"><input class="form-control w-auto" placeholder="Search..." value="${esc(AF.q)}" oninput="AF.q=this.value;go('assignments')" id="sq">
+  <select class="form-select w-auto" onchange="AF.pri=this.value;go('assignments')"><option value="">All priorities</option>${['High', 'Medium', 'Low'].map(p => `<option ${AF.pri === p ? 'selected' : ''}>${p}</option>`).join('')}</select>
+  <select class="form-select w-auto" onchange="AF.sort=this.value;go('assignments')"><option value="due_date">Sort: deadline</option><option value="priority" ${AF.sort === 'priority' ? 'selected' : ''}>Sort: priority</option></select>
+  <button class="btn btn-acc ms-auto" onclick="assignForm()"><i class="bi bi-plus-lg"></i> Add</button></div>
+  <div class="row g-3">${list.map(a => `<div class="col-md-6 col-xl-4"><div class="cardx h-100"><div class="d-flex justify-content-between"><b>${esc(a.title)}</b>${badge(a.due_date, a.status === 'Completed')}</div>
+  <div class="small text-secondary">${esc(a.subject)} · Due ${a.due_date}</div><p class="small my-2">${esc(a.description)}</p>
+  <span class="pri-${a.priority} small">● ${a.priority}</span> <span class="badge bg-secondary">${a.status}</span>
+  <div class="mt-2"><button class="btn btn-sm btn-success" onclick="markDone(${a.id})" ${a.status === 'Completed' ? 'disabled' : ''}><i class="bi bi-check2"></i></button> <button class="btn btn-sm btn-outline-info" onclick='assignForm(${JSON.stringify(a).replace(/'/g, '&#39;')})'><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger" onclick="del('assignments',${a.id})"><i class="bi bi-trash"></i></button></div></div></div>`).join('') || '<p class="text-secondary">No assignments found.</p>'}</div>`;
+  const q = $('#sq'); if (document.activeElement !== q && AF.q) { q.focus(); q.setSelectionRange(99, 99); }
+};
+window.assignForm = (a = {}) => {
+  modal(a.id ? 'Edit Assignment' : 'New Assignment', `${field('f_subject', 'Subject', 'text', a.subject)}${field('f_title', 'Title', 'text', a.title)}${field('f_description', 'Description', 'text', a.description)}${field('f_due_date', 'Submission date', 'date', a.due_date)}
+  <button class="btn btn-sm btn-outline-info mt-1" onclick="suggestPri()">✨ Suggest priority</button>${sel('f_priority', 'Priority', ['High', 'Medium', 'Low'], a.priority || 'Medium')}${sel('f_status', 'Status', ['Pending', 'In Progress', 'Completed'], a.status || 'Pending')}
+  <button class="btn btn-acc w-100 mt-3" onclick="saveItem('assignments',${a.id || 0},['subject','title','description','due_date','priority','status'])">Save</button>`);
+};
+window.suggestPri = safe(async () => { const r = await api('suggest-priority?due_date=' + fv('f_due_date')); f_priority.value = r.priority; });
+window.saveItem = safe(async (kind, id, cols) => {
+  const b = {}; cols.forEach(c => b[c] = fv('f_' + c));
+  if (id) await api(`${kind}/${id}`, 'PUT', b); else await api(kind, 'POST', b);
+  closeModal(); toast('Saved'); go(pageName);
+});
+window.del = safe(async (kind, id) => { if (!confirm('Delete this item?')) return; await api(`${kind}/${id}`, 'DELETE'); toast('Deleted'); go(pageName); });
+window.markDone = safe(async id => { await api('assignments/' + id, 'PUT', {status: 'Completed'}); go('assignments'); });
+
+// ---------- Exams ----------
+R.exams = async () => {
+  const list = await api('exams');
+  $('#view').innerHTML = `<button class="btn btn-acc mb-3" onclick="examForm()"><i class="bi bi-plus-lg"></i> Add Exam</button><div class="row g-3">${list.map(x => { const n = days(x.exam_date); return `<div class="col-md-6 col-xl-4"><div class="cardx h-100 ${n >= 0 && n <= 7 ? 'border-warning' : ''}"><div class="d-flex justify-content-between"><b>${esc(x.subject)}</b><span class="badge bg-${n < 0 ? 'secondary' : n <= 7 ? 'danger' : 'info text-dark'}">${n < 0 ? 'Finished' : n + ' days'}</span></div>
+  <div class="small text-secondary">${esc(x.name)} · ${esc(x.exam_type)} · ${x.exam_date}</div><p class="small my-2"><b>Syllabus:</b> ${esc(x.syllabus)}</p>${n >= 0 && n <= 7 ? '<div class="text-warning small">⚠ Approaching!</div>' : ''}
+  <button class="btn btn-sm btn-outline-info" onclick='examForm(${JSON.stringify(x).replace(/'/g, '&#39;')})'><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger" onclick="del('exams',${x.id})"><i class="bi bi-trash"></i></button></div></div>`; }).join('')}</div>`;
+};
+window.examForm = (x = {}) => modal(x.id ? 'Edit Exam' : 'New Exam', `${field('f_name', 'Exam name', 'text', x.name)}${field('f_subject', 'Subject', 'text', x.subject)}${field('f_exam_date', 'Date', 'date', x.exam_date)}${sel('f_exam_type', 'Type', ['Mid', 'Semester', 'Lab', 'Quiz'], x.exam_type)}${field('f_syllabus', 'Syllabus topics', 'text', x.syllabus)}<button class="btn btn-acc w-100 mt-3" onclick="saveItem('exams',${x.id || 0},['name','subject','exam_date','exam_type','syllabus'])">Save</button>`);
+
+// ---------- AI Study Planner ----------
+let TOPICS = [];
+R.planner = async () => {
+  const plans = await api('planner'), exams = await api('exams');
+  $('#view').innerHTML = `<div class="cardx mb-3"><h6>Generate a plan <span class="badge bg-secondary">rule-based scheduler</span></h6><div class="row g-2">
+  <div class="col-md-4">${field('p_subject', 'Subject', 'text', 'Linear Algebra')}</div><div class="col-md-4">${field('p_exam', 'Exam date', 'date', iso(new Date(Date.now() + 8 * 864e5)))}</div>
+  <div class="col-md-2">${field('p_hours', 'Hours / day', 'number', 2)}</div><div class="col-md-2">${field('p_prep', 'Preparation %', 'number', 30)}</div></div>
+  <div class="row g-2 mt-1 align-items-end"><div class="col-md-6">${field('t_name', 'Topic')}</div><div class="col-md-3">${sel('t_diff', 'Difficulty', ['Easy', 'Medium', 'Hard'], 'Medium')}</div><div class="col-md-3"><button class="btn btn-outline-info w-100" onclick="addTopic()">Add topic</button></div></div>
+  <div id="tlist" class="my-2"></div><button class="btn btn-acc" onclick="genPlan()">Generate timetable</button> <button class="btn btn-sm btn-outline-secondary" onclick="TOPICS=['Eigenvalues and Eigenvectors','Diagonalization','Cayley-Hamilton Theorem','Vector Spaces'].map((n,i)=>({name:n,difficulty:['Medium','Medium','Hard','Easy'][i]}));drawTopics()">Load Linear Algebra example</button></div>
+  ${plans.map(p => { const done = p.sessions.filter(s => s.done).length; return `<div class="cardx mb-3"><div class="d-flex justify-content-between"><h6>${esc(p.subject)} · exam ${p.exam_date} · ${p.hours_per_day}h/day</h6><div><button class="btn btn-sm btn-outline-info" onclick='regen(${JSON.stringify(p).replace(/'/g, '&#39;')})'>Regenerate</button> <button class="btn btn-sm btn-outline-danger" onclick="del('planner',${p.id})"><i class="bi bi-trash"></i></button></div></div>
+  <div class="progress mb-2" style="height:6px"><div class="progress-bar" style="width:${Math.round(100 * done / p.sessions.length)}%"></div></div>
+  ${p.sessions.map((s, i) => `<div class="d-flex align-items-center gap-2 border-bottom py-1"><input type="checkbox" class="form-check-input" ${s.done ? 'checked' : ''} onchange="sessDone(${s.id},this.checked)"><span class="text-secondary small" style="width:130px">Day ${i + 1} · ${s.day_date}</span><span class="flex-grow-1 ${s.done ? 'text-decoration-line-through text-secondary' : ''}">${esc(s.topic)}</span><span class="small">${s.hours}h</span><button class="btn btn-sm" onclick='editSess(${JSON.stringify(s).replace(/'/g, '&#39;')})'><i class="bi bi-pencil"></i></button></div>`).join('')}</div>`; }).join('')}`;
+  drawTopics();
+};
+const drawTopics = () => { const e = $('#tlist'); if (e) e.innerHTML = TOPICS.map((t, i) => `<span class="badge bg-secondary me-1">${esc(t.name)} · ${t.difficulty} <a href="#" class="text-white" onclick="TOPICS.splice(${i},1);drawTopics();return false">×</a></span>`).join(''); };
+window.addTopic = () => { if (!fv('t_name').trim()) return toast('Enter a topic', false); TOPICS.push({name: fv('t_name').trim(), difficulty: fv('t_diff')}); t_name.value = ''; drawTopics(); };
+window.genPlan = safe(async (planId) => {
+  await api('planner/generate', 'POST', {subject: fv('p_subject'), exam_date: fv('p_exam'), hours: fv('p_hours'), prep: fv('p_prep'), topics: TOPICS, plan_id: typeof planId === 'number' ? planId : null});
+  toast('Timetable generated'); TOPICS = []; go('planner');
+});
+window.regen = p => { TOPICS = p.sessions.filter(s => s.kind === 'topic').reduce((a, s) => { const n = s.topic.replace(/ \(part \d+\/\d+\)$/, ''); if (!a.find(t => t.name === n)) a.push({name: n, difficulty: 'Medium', done: !!s.done}); return a; }, []); p_subject.value = p.subject; p_exam.value = p.exam_date; p_hours.value = p.hours_per_day; p_prep.value = p.preparation; drawTopics(); toast('Topics loaded (completed ones are skipped). Click Generate to replace the old plan.'); window.scrollTo(0, 0); window._pid = p.id; $('#view button.btn-acc:not([onclick*=Form])').setAttribute('onclick', 'genPlan(window._pid)'); };
+window.sessDone = safe(async (id, done) => { await api('sessions/' + id, 'PUT', {done: done ? 1 : 0}); go('planner'); });
+window.editSess = s => modal('Edit session', `${field('f_topic', 'Topic', 'text', s.topic)}${field('f_day_date', 'Date', 'date', s.day_date)}${field('f_hours', 'Hours', 'number', s.hours)}<button class="btn btn-acc w-100 mt-3" onclick="saveSess(${s.id})">Save</button>`);
+window.saveSess = safe(async id => { await api('sessions/' + id, 'PUT', {topic: fv('f_topic'), day_date: fv('f_day_date'), hours: fv('f_hours')}); closeModal(); go('planner'); });
+
+// ---------- Daily tasks ----------
+R.tasks = async () => {
+  const list = await api('tasks'), t = today(), tm = iso(new Date(Date.now() + 864e5));
+  const sec = (h, a) => `<div class="cardx mb-3"><h6>${h}</h6>${a.map(k => `<div class="d-flex align-items-center gap-2 py-1 border-bottom"><input type="checkbox" class="form-check-input" ${k.done ? 'checked' : ''} onchange="taskDone(${k.id},this.checked)"><span class="flex-grow-1 ${k.done ? 'text-decoration-line-through text-secondary' : ''}">${esc(k.title)}</span><span class="pri-${k.priority} small">● ${k.priority}</span><small class="text-secondary">${k.due_date}</small><button class="btn btn-sm text-danger" onclick="del('tasks',${k.id})"><i class="bi bi-x-lg"></i></button></div>`).join('') || '<span class="text-secondary">Nothing here</span>'}</div>`;
+  $('#view').innerHTML = `<button class="btn btn-acc mb-3" onclick="taskForm()"><i class="bi bi-plus-lg"></i> Add Task / Reminder</button>
+  ${sec('Today', list.filter(k => k.due_date === t))}${sec('Tomorrow', list.filter(k => k.due_date === tm))}${sec('This week (next 7 days)', list.filter(k => days(k.due_date) > 1 && days(k.due_date) <= 7))}${sec('Overdue / pending', list.filter(k => !k.done && k.due_date < t))}`;
+};
+window.taskForm = () => modal('New Task', `${field('f_title', 'Task / reminder')}${field('f_due_date', 'Deadline', 'date', today())}${sel('f_priority', 'Priority', ['High', 'Medium', 'Low'], 'Medium')}<button class="btn btn-acc w-100 mt-3" onclick="saveItem('tasks',0,['title','due_date','priority'])">Save</button>`);
+window.taskDone = safe(async (id, d) => { await api('tasks/' + id, 'PUT', {done: d ? 1 : 0}); go('tasks'); });
+
+// ---------- Calendar ----------
+let CAL = new Date();
+R.calendar = async () => {
+  const [A, X, T, P] = await Promise.all([api('assignments'), api('exams'), api('tasks'), api('planner')]);
+  const y = CAL.getFullYear(), m = CAL.getMonth(), first = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate();
+  const ev = {}; const add = (d, t) => (ev[d] = ev[d] || []).push(t);
+  A.forEach(a => add(a.due_date, `📝 ${a.title}`)); X.forEach(x => add(x.exam_date, `🎓 ${x.subject}`)); T.forEach(k => add(k.due_date, `✔ ${k.title}`)); P.forEach(p => p.sessions.forEach(s => add(s.day_date, `📘 ${s.topic}`)));
+  let cells = '<div class="text-center small">Sun</div><div class="text-center small">Mon</div><div class="text-center small">Tue</div><div class="text-center small">Wed</div><div class="text-center small">Thu</div><div class="text-center small">Fri</div><div class="text-center small">Sat</div>' + '<div></div>'.repeat(first);
+  for (let d = 1; d <= n; d++) { const k = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; cells += `<div class="${k === today() ? 'today' : ''}"><b>${d}</b>${(ev[k] || []).slice(0, 3).map(e => `<div class="text-truncate">${esc(e)}</div>`).join('')}${(ev[k] || []).length > 3 ? `<small>+${ev[k].length - 3}</small>` : ''}</div>`; }
+  $('#view').innerHTML = `<div class="cardx"><div class="d-flex justify-content-between mb-2"><button class="btn btn-sm btn-outline-secondary" onclick="CAL.setMonth(CAL.getMonth()-1);go('calendar')">‹</button><h6>${CAL.toLocaleString('default', {month: 'long'})} ${y}</h6><button class="btn btn-sm btn-outline-secondary" onclick="CAL.setMonth(CAL.getMonth()+1);go('calendar')">›</button></div><div class="cal">${cells}</div></div>`;
+};
+
+// ---------- Notifications ----------
+let askedNotif = false, lastN = '';
+async function pollNotif() {
+  try {
+    const n = await api('notifications'), key = n.map(x => x.message).join('|');
+    if ('Notification' in window) {
+      if (Notification.permission === 'default' && !askedNotif) { askedNotif = true; Notification.requestPermission(); }
+      if (Notification.permission === 'granted' && key !== lastN) n.filter(x => x.level !== 'info').slice(0, 3).forEach(x => new Notification('Smart Student Task Manager', {body: x.message}));
+    }
+    lastN = key;
+  } catch (e) {}
+}
+R.notifications = async () => {
+  const n = await api('notifications');
+  $('#view').innerHTML = `<div class="cardx">${n.map(x => `<div class="alert alert-${x.level} py-2 mb-2">${esc(x.message)}</div>`).join('') || '<p class="text-secondary mb-0">You are all caught up 🎉</p>'}</div>`;
+};
+
+// ---------- Reports ----------
+R.reports = async () => {
+  const s = await api('stats');
+  $('#view').innerHTML = `<div class="d-flex justify-content-between mb-3"><span class="text-secondary">Assignment completion ${s.total_assignments ? Math.round(100 * s.completed / s.total_assignments) : 0}% · Tasks done ${s.completed_tasks} · Pending tasks ${s.pending_tasks} · Study hours logged ${s.total_study_hours}</span><button class="btn btn-acc" onclick="dlReport()"><i class="bi bi-download"></i> Download report</button></div>
+  <div class="row g-3"><div class="col-lg-6"><div class="cardx"><h6>Subject-wise preparation</h6><canvas id="r1"></canvas></div></div><div class="col-lg-6"><div class="cardx"><h6>Weekly productivity</h6><canvas id="r2"></canvas></div></div></div>`;
+  window._stats = s;
+  chart('r1', {type: 'bar', data: {labels: s.subject_progress.map(x => x.subject), datasets: [{label: '% prepared', data: s.subject_progress.map(x => x.pct), backgroundColor: COL[1]}]}, options: {indexAxis: 'y', scales: {x: {max: 100}}}});
+  chart('r2', {type: 'line', data: {labels: s.weekly.map(w => w.day.slice(5)), datasets: [{label: 'Study hours', data: s.weekly.map(w => w.hours), borderColor: COL[0]}, {label: 'Tasks done', data: s.weekly.map(w => w.tasks), borderColor: COL[2]}]}});
+};
+window.dlReport = () => {
+  const s = window._stats, l = [['Metric', 'Value'], ['Total assignments', s.total_assignments], ['Completed assignments', s.completed], ['Pending assignments', s.pending], ['Completed tasks', s.completed_tasks], ['Pending tasks', s.pending_tasks], ['Overall completion %', s.completion], ['Study hours logged', s.total_study_hours], ...s.subject_progress.map(x => ['Prep: ' + x.subject, x.pct + '%'])];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([l.map(r => r.join(',')).join('\n')], {type: 'text/csv'})); a.download = 'progress_report.csv'; a.click();
+};
+
+// ---------- Profile ----------
+R.profile = async () => {
+  const p = await api('profile'), f = (k, l, t = 'text') => `<div class="col-md-6">${field('pf_' + k, l, t, p[k])}</div>`;
+  $('#view').innerHTML = `<div class="cardx"><div class="row">${f('name', 'Name')}${f('reg_no', 'Registration number')}${f('department', 'Department')}${f('section', 'Section')}${f('email', 'Email', 'email')}${f('college', 'College')}</div><button class="btn btn-acc mt-3" onclick="saveProfile()">Update profile</button></div>`;
+};
+window.saveProfile = safe(async () => { const b = {}; ['name', 'reg_no', 'department', 'section', 'email', 'college'].forEach(k => b[k] = fv('pf_' + k)); await api('profile', 'PUT', b); toast('Profile updated'); });
+
+
+// ---------- AI Assistant (local NLP engine + optional Claude) ----------
+const STOP = new Set('the a an and or of to in on for with is are was were be been it its this that these those as at by from which can will has have had not but also into their there than then such'.split(' '));
+const words = t => (t.toLowerCase().match(/[a-z][a-z-]{2,}/g) || []).filter(w => !STOP.has(w));
+const sents = t => (t.replace(/\s+/g, ' ').match(/[^.!?]+[.!?]?/g) || []).map(x => x.trim()).filter(x => x.length > 25);
+const diffOf = n => /theorem|proof|deriv|advanced|transform|differential|optimi|algorithm|complex|cayley/i.test(n) ? 'Hard' : /intro|basic|overview|definition|grammar|letters/i.test(n) ? 'Easy' : 'Medium';
+const topicsOf = x => x.split(/[,;\n•]+/).map(t => t.trim()).filter(t => t.length > 2).map(name => ({name, difficulty: diffOf(name)}));
+function aiNotes(t) {
+  const ss = sents(t), f = {}; words(t).forEach(w => f[w] = (f[w] || 0) + 1);
+  const sc = ss.map((s, i) => ({s, i, v: words(s).reduce((a, w) => a + f[w], 0) / Math.sqrt(words(s).length || 1)}));
+  const top = [...sc].sort((a, b) => b.v - a.v).slice(0, 4).sort((a, b) => a.i - b.i).map(x => x.s);
+  const keys = Object.entries(f).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]);
+  const cards = ss.map(s => s.match(/^(.{3,60}?) (is|are|means|refers to) (.+)$/i)).filter(Boolean).slice(0, 5).map(m => ({q: `What ${m[2] === 'are' ? 'are' : 'is'} ${m[1].toLowerCase()}?`, a: m[3]}));
+  return {top, keys, cards};
+}
+async function llm(p) {
+  const k = localStorage.akey; if (!k) return null;
+  try { const r = await fetch('https://api.anthropic.com/v1/messages', {method: 'POST', headers: {'content-type': 'application/json', 'x-api-key': k, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true'}, body: JSON.stringify({model: 'claude-sonnet-5-5', max_tokens: 900, messages: [{role: 'user', content: p}]})}); return (await r.json()).content?.[0]?.text || null; } catch (e) { return null; }
+}
+R.assistant = async () => {
+  const ex = (await api('exams')).filter(x => days(x.exam_date) >= 1);
+  window._ex = ex;
+  $('#view').innerHTML = `<div class="row g-3"><div class="col-lg-5"><div class="cardx h-100"><h6><i class="bi bi-calendar2-check text-info"></i> AI Timetable Builder</h6>
+  <p class="small text-secondary">Pick an exam. The AI reads its syllabus, rates topic difficulty and schedules study days, practice and revision.</p>
+  <label class="form-label small mb-0">Exam</label><select id="a_ex" class="form-select" onchange="aiPreview()">${ex.map((x, i) => `<option value="${i}">${esc(x.subject)} – ${x.exam_date}</option>`).join('') || '<option value="">No upcoming exams</option>'}</select>
+  <div class="row g-2"><div class="col-6">${field('a_hours', 'Hours / day', 'number', 2)}</div><div class="col-6">${field('a_prep', 'Current preparation %', 'number', 30)}</div></div>
+  <div id="a_prev" class="my-3 small"></div><button class="btn btn-acc w-100" onclick="aiPlan()">Generate timetable</button></div></div>
+  <div class="col-lg-7"><div class="cardx h-100"><h6><i class="bi bi-journal-text text-info"></i> AI Notes Assistant</h6>
+  <p class="small text-secondary">Paste your class notes to get a summary, key terms and flashcards.</p>
+  <textarea id="a_notes" class="form-control" rows="6" placeholder="Paste notes here..."></textarea>
+  <div class="d-flex gap-2 mt-2 flex-wrap"><button class="btn btn-acc" onclick="aiSum()">Analyze notes</button><button class="btn btn-outline-secondary btn-sm" onclick="a_notes.value='An eigenvalue is a scalar that scales an eigenvector when a matrix acts on it. Diagonalization is the process of writing a matrix in terms of its eigenvalues and eigenvectors. A matrix is diagonalizable when it has enough independent eigenvectors. The Cayley-Hamilton theorem states that every square matrix satisfies its own characteristic equation. A vector space is a set of vectors closed under addition and scalar multiplication.'">Sample notes</button>
+  <button class="btn btn-outline-secondary btn-sm ms-auto" onclick="const k=prompt('Optional: Anthropic API key for LLM summaries (stored only in this browser). Leave empty to use the built-in engine.',localStorage.akey||'');if(k!==null){k?localStorage.akey=k:localStorage.removeItem('akey')}"><i class="bi bi-key"></i> LLM key</button></div>
+  <div id="a_out" class="mt-3"></div></div></div></div>`;
+  aiPreview();
+};
+window.aiPreview = () => { const x = (window._ex || [])[+fv('a_ex')], e = $('#a_prev'); if (!x) return e.innerHTML = '<span class="text-secondary">Add an exam with a syllabus first.</span>'; e.innerHTML = '<b>Detected topics</b><div class="mt-1">' + topicsOf(x.syllabus).map(t => `<span class="badge bg-${t.difficulty === 'Hard' ? 'danger' : t.difficulty === 'Easy' ? 'success' : 'secondary'} me-1 mb-1">${esc(t.name)} · ${t.difficulty}</span>`).join('') + '</div>'; };
+window.aiPlan = safe(async () => { const x = window._ex[+fv('a_ex')]; if (!x) fail('Select an exam'); await api('planner/generate', 'POST', {subject: x.subject, exam_date: x.exam_date, hours: fv('a_hours'), prep: fv('a_prep'), topics: topicsOf(x.syllabus)}); toast('AI timetable created'); go('planner'); });
+window.aiSum = safe(async () => {
+  const t = fv('a_notes').trim(); if (t.length < 60) fail('Paste a few sentences of notes first');
+  $('#a_out').innerHTML = '<div class="text-secondary small">Analyzing…</div>';
+  const r = aiNotes(t), L = await llm('Summarize these study notes in 4 bullet points, then list 3 exam-style questions:\n\n' + t);
+  $('#a_out').innerHTML = `<div class="small text-uppercase text-secondary">Summary ${L ? '(Claude)' : '(built-in AI engine)'}</div>${L ? `<div style="white-space:pre-wrap">${esc(L)}</div>` : `<ul>${r.top.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`}
+  <div class="small text-uppercase text-secondary mt-3">Key terms</div><div>${r.keys.map(k => `<span class="badge bg-info me-1">${esc(k)}</span>`).join('')}</div>
+  <div class="small text-uppercase text-secondary mt-3">Flashcards</div>${r.cards.map(c => `<details class="border rounded p-2 mb-1"><summary>${esc(c.q)}</summary><div class="mt-1 text-secondary">${esc(c.a)}</div></details>`).join('') || '<span class="text-secondary small">No definitions detected.</span>'}
+  <button class="btn btn-outline-info btn-sm mt-3" onclick='addRev(${JSON.stringify(r.keys.slice(0, 3)).replace(/'/g, "&#39;")})'>Add revision tasks</button>`;
+});
+window.addRev = safe(async k => { for (const x of k) await api('tasks', 'POST', {title: 'Revise: ' + x, due_date: iso(new Date(Date.now() + 864e5)), priority: 'Medium'}); toast('Revision tasks added for tomorrow'); });
+
+if (localStorage.theme) document.documentElement.dataset.bsTheme = localStorage.theme;
+if (TOKEN) start();
+
+</script>
+</body></html>
